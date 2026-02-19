@@ -129,7 +129,7 @@ if selected_agent == "Bob":
                 for pdf_file in uploaded_files:
                     reader = PdfReader(pdf_file)
                     for page in reader.pages: combined_text += page.extract_text() + "\n"
-                model = genai.GenerativeModel('gemini-2.0-flash', system_instruction=BOB_SYSTEM_PROMPT)
+                model = genai.GenerativeModel('gemini-2.5-flash', system_instruction=BOB_SYSTEM_PROMPT)
                 response = model.generate_content(f"Analyze immediately:\n\n{combined_text}")
                 st.session_state.bob_messages.append({"role": "assistant", "content": response.text})
                 st.session_state.last_bob_file = uploaded_files[0].name
@@ -153,7 +153,7 @@ elif selected_agent == "Amanda":
                 reader = PdfReader(doc)
                 for page in reader.pages: combined_doc_text += page.extract_text() + "\n"
             AMANDA_SYSTEM_PROMPT = f"You are Amanda. User: {agent_name}. Produce AGENT ANALYSIS and CLIENT-READY LETTER."
-            model = genai.GenerativeModel('gemini-2.0-flash', system_instruction=AMANDA_SYSTEM_PROMPT)
+            model = genai.GenerativeModel('gemini-2.5-flash', system_instruction=AMANDA_SYSTEM_PROMPT)
             response = model.generate_content(combined_doc_text)
             st.markdown(response.text)
             pdf_bytes = create_amanda_pdf(response.text, agent_name)
@@ -181,4 +181,5 @@ elif selected_agent == "ContractMax Reviewer":
             final_report = model.generate_content(f"You are ContractMax. Compare these offers and rank them:\n{all_offers}")
             st.markdown(final_report.text)
             pdf_bytes = create_contractmax_pdf(final_report.text)
+
             st.download_button("📥 Download Comparison (PDF)", pdf_bytes, "Comparison_Report.pdf", "application/pdf")
